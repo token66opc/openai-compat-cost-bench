@@ -12,10 +12,22 @@ Any OpenAI-compatible gateway works. If you don't have one yet and want to test 
 
 ```bash
 cp .env.example .env   # fill in OPENAI_BASE_URL, OPENAI_API_KEY, MODEL
-python bench.py --runs 3 --input-price 1 --output-price 2
+set -a && source .env && set +a   # bench.py also has a built-in .env parser
+python3 bench.py --runs 3 --input-price 1 --output-price 2
 ```
 
 Prices are per 1M tokens, in whatever currency your provider bills. The script prints per-run latency and token usage, then average latency and estimated total cost.
+
+## Files
+
+```
+bench.py       # benchmark script (standard library only)
+.env.example   # example configuration, copy to .env
+README.md
+LICENSE        # MIT
+```
+
+> Never commit your real `.env` or API key (`sk-...`) to git. `.env` is listed in `.gitignore`.
 
 ## Why
 
@@ -38,3 +50,7 @@ Switching models or providers is just a `.env` change, so you can A/B test cost,
 Start with small runs to verify quality, latency and billing before scaling up.
 
 Disclosure: The gateway link above contains the author's affiliate parameter (it does not affect your cost). Start with a small test; actual billing and model names follow the provider console.
+
+## License
+
+MIT
