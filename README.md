@@ -54,3 +54,23 @@ Disclosure: The gateway link above contains the author's affiliate parameter (it
 ## License
 
 MIT
+
+
+## Production pitfalls
+
+### 429: rate limit vs quota exhaustion
+
+Not every 429 should be retried. Transient rate limits recover with exponential backoff, jitter, and a total retry budget; quota exhaustion does not, and retrying it only burns time. Keep retry and failover as separate layers, and never replay a streaming request after bytes have already been sent — the partial output makes a blind retry unsafe. Background: [429-survival-kit](https://raw.githubusercontent.com/api429/429-survival-kit/main/README.md), [OBEY-api-gateway](https://github.com/fdanobey/OBEY-api-gateway).
+
+### TTFT and idle disconnects
+
+Long time-to-first-token means a long stretch with no bytes on the wire, which proxies may cut as an idle connection. Short upstream idle timeouts similarly break long-context or cold-start requests. When a stream dies before the first token, check idle timeout settings on every hop before blaming the model. Background: [litellm#34819](https://github.com/BerriAI/litellm/issues/34819), [gpustack#4725](https://github.com/gpustack/gpustack/issues/4725).
+
+### Reconcile by request_id and model ID
+
+Gateway billing can drift from what was actually served: silent downgrades, cache-billing differences, and usage statistics that do not match the model that answered have all been reported. Log the `request_id` and the exact model ID returned for every call, and reconcile your own token counts against the provider console instead of trusting either side alone. Background: [GateScope (arXiv:2604.21083)](https://arxiv.org/html/2604.21083v1), [openai/codex#70670](https://github.com/openai/codex/issues/70670).
+
+---
+
+Disclosure: the maintainer may earn a referral commission if you sign up through https://66opc.com/sign-up?aff=MP1y
+
