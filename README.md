@@ -51,6 +51,18 @@ Start with small runs to verify quality, latency and billing before scaling up.
 
 Disclosure: The gateway link above contains the author's affiliate parameter (it does not affect your cost). Start with a small test; actual billing and model names follow the provider console.
 
+## Pay-as-you-go API vs monthly subscription
+
+A monthly chat subscription and a pay-as-you-go API solve different problems. A subscription is for interactive use in the vendor's own app. An API is for scripts, batch jobs, and tools that accept an OpenAI-compatible base URL — you pay only for the tokens you actually send and receive.
+
+Quick check before you commit to either:
+1. Estimate one real task: input tokens + output tokens.
+2. Multiply by your provider's per-1M-token prices (see the cost formula above).
+3. Multiply by how many times you run it per month.
+4. Compare that number with a monthly subscription fee. If the API estimate is well below it and your tool supports a custom base URL, pay-as-you-go is usually the cheaper route; if you mostly chat interactively all day, a subscription can still win.
+
+Run bench.py with your real prompt first — measured usage beats headline prices. Actual billing, model names and prices follow your provider console at the time.
+
 ## License
 
 MIT
