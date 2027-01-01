@@ -4,6 +4,40 @@ Lightweight Python tool to benchmark latency, token usage, and cost across OpenA
 
 No dependencies — Python 3 standard library only.
 
+## What this checks
+
+Before you scale an OpenAI-compatible workload, check what it really costs: latency, `usage` tokens, cache hits, agent-loop steps, context growth, retries, RAG topK, and model routing. Run your real prompt, read the returned usage, and fix the biggest leak first — see the `checks/` guides below.
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="https://66opc.com/v1", api_key="sk-...")
+resp = client.chat.completions.create(model="<model-id-from-console>", messages=[{"role": "user", "content": "hi"}])
+print(resp.usage)  # prompt_tokens / completion_tokens / cached_tokens
+# then: python3 bench.py --runs 3 --input-price <p> --output-price <p>
+```
+
+## Models & availability
+
+Any OpenAI-compatible gateway works; this tool was tested against DeepSeek / GLM / Kimi models through a compatible gateway. Model IDs, availability, and mapped/aliased names vary by provider — use the exact model ID shown in your provider console.
+
+## Pricing
+
+Pricing is subject to the provider console at the time of use. Prices here are inputs you supply per 1M tokens (`--input-price` / `--output-price`); always confirm current input, output, and cached-token prices in the console before estimating cost.
+
+> Disclosure: the sign-up link https://66opc.com/sign-up?aff=MP1y contains the author's affiliate parameter; it does not affect your cost. Start with a small test.
+
+## Checks (Day 1–7)
+
+| Day | Check | What to measure / fix |
+| --- | --- | --- |
+| Day 1 | [checks/cache](checks/cache/README.md) | Cache hit rate is 0 — log `usage.cached_tokens / prompt_tokens`; stable prefix first, dynamic content last |
+| Day 2 | [checks/agent-loop](checks/agent-loop/README.md) | Count steps and repeated tool calls; cap `max_steps`, deduplicate, break on no-progress |
+| Day 3 | [checks/context](checks/context/README.md) | `prompt_tokens` growth per step; truncate or summarize |
+| Day 4 | [checks/retry](checks/retry/README.md) | Retries per `request_id`; one retry owner, backoff + jitter + budget, never replay after streaming |
+| Day 5 | [checks/rag](checks/rag/README.md) | Cost per +1 topK = average chunk tokens × input price |
+| Day 6 | [checks/routing](checks/routing/README.md) | Classify with a small model; generate with a large model only when needed |
+| Day 7 | Run `bench.py` | Re-run your real prompt, reconcile `request_id` and usage against the console, compare cost before/after |
+
 ## Step 1: Get an API key
 
 Any OpenAI-compatible gateway works. If you don't have one yet and want to test DeepSeek / GLM / Kimi models right away, you can register at the compatible gateway used for testing this tool (https://66opc.com/sign-up?aff=MP1y) and set `OPENAI_BASE_URL=https://66opc.com/v1`.
@@ -24,6 +58,7 @@ Prices are per 1M tokens, in whatever currency your provider bills. The script p
 bench.py       # benchmark script (standard library only)
 .env.example   # example configuration, copy to .env
 README.md
+checks/        # Day 1-6 cost self-check guides (cache, agent-loop, context, retry, rag, routing)
 LICENSE        # MIT
 ```
 
@@ -85,4 +120,3 @@ Gateway billing can drift from what was actually served: silent downgrades, cach
 ---
 
 Disclosure: the maintainer may earn a referral commission if you sign up through https://66opc.com/sign-up?aff=MP1y
-
